@@ -55,11 +55,16 @@ jobs:
       - name: Generate a project
         env:
           EXTRAS: ${{ matrix.extras }}
+          # Deliberately longer than the line limit: generated code must still pass lint.
+          DESCRIPTION: >-
+            Generated in CI with a deliberately long description, to prove that user-supplied
+            text longer than the line-length limit never breaks the generated project's own
+            lint checks.
         run: |
           args=()
           if [ "$EXTRAS" = "all" ]; then args+=(--with all); fi
           uv run scaffold/new_project.py "$RUNNER_TEMP/demo-project" "${args[@]}" \
-            --description "Generated in CI." --author "CI Bot" --email ci@example.com \
+            --description "$DESCRIPTION" --author "CI Bot" --email ci@example.com \
             --github-owner ci-bot
       - name: Run the generated project's checks
         run: |

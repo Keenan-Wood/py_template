@@ -183,7 +183,10 @@ in the `justfile`.
 3. **Check locally:** run `just fmt`, then `just check`.
 4. **Commit.** The hooks run Ruff and the hygiene checks (trailing whitespace, YAML/TOML
    syntax, large files, `uv.lock` up to date). If a hook changes a file, the commit stops: review
-   the change, `git add` it, and commit again.
+   the change, `git add` it, and commit again. If a hook fails, fix what it reports and commit
+   again. VS Code's commit error popup shows only the *first* line of hook output (usually a
+   check that passed), so click **Show Command Output**, or run `just hooks`, to see which hook
+   failed.
 5. **Push and open a pull request.** CI runs lint, type checking, the workflow audit and the
    hooks. It also runs the tests on Linux (Python 3.13, 3.14, 3.15) and Windows. Merge once
    **CI passed** is green.

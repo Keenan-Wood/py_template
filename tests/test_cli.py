@@ -2,6 +2,7 @@
 
 import subprocess
 import sys
+from importlib.metadata import metadata
 
 import pytest
 
@@ -24,6 +25,13 @@ def test_version(capsys: pytest.CaptureFixture[str]) -> None:
         main(["--version"])
     assert excinfo.value.code == 0
     assert __version__ in capsys.readouterr().out
+
+
+def test_help_shows_package_description(capsys: pytest.CaptureFixture[str]) -> None:
+    with pytest.raises(SystemExit):
+        main(["--help"])
+    help_text = " ".join(capsys.readouterr().out.split())  # argparse re-wraps long text
+    assert metadata("template-project")["Summary"] in help_text
 
 
 def test_runs_as_module() -> None:

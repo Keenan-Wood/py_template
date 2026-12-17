@@ -122,6 +122,10 @@ Pyright is not a hook because it is too slow to run on every commit; the editor 
   commit `uv.lock`. The `uv-lock` hook normally catches this.
 - **The editor can't resolve imports:** select the `.venv` interpreter (VS Code: *Python: Select
   Interpreter*), then run `uv sync`.
+- **A commit is blocked, but the message shows a hook that "Passed":** VS Code's error popup
+  shows only the first line of the hooks' output, and the first hook is the large-file check.
+  Click **Show Command Output** (or run `just hooks`) to see the hook that actually failed,
+  usually `ruff check`.
 - **A hook keeps modifying files:** run `just fmt`, then `git add`, then commit again. Line-ending
   churn on Windows means `.gitattributes` wasn't applied; run `git add --renormalize .` once.
 - **"An Application Control policy has blocked this file" (os error 4551) on Windows:**

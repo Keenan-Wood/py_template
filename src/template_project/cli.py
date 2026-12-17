@@ -4,6 +4,7 @@ import argparse
 import logging
 import sys
 from collections.abc import Sequence
+from importlib.metadata import metadata
 
 from template_project import __version__
 from template_project.example import moving_average
@@ -17,7 +18,9 @@ def build_parser() -> argparse.ArgumentParser:
     """Build the argument parser (kept separate so tests and docs can inspect it)."""
     parser = argparse.ArgumentParser(
         prog="template-project",
-        description="A short description of the project.",
+        # Read from the installed package's metadata, so the description lives only in
+        # pyproject.toml.
+        description=metadata("template-project")["Summary"],
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     parser.add_argument(

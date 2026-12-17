@@ -1,4 +1,7 @@
-"""Template Project: A short description of the project."""
+"""Template Project.
+
+A short description of the project.
+"""
 
 from importlib.metadata import PackageNotFoundError, version
 

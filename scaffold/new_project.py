@@ -28,6 +28,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import textwrap
 import tomllib
 from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass
@@ -237,7 +238,39 @@ def fill_citation(text: str, author: str) -> str:
     return re.sub(r'^[ \t]*given-names: "Your"\r?\n', "", text, flags=re.MULTILINE)
 
 
-def render(rel: str, data: bytes, s: Settings, manifest: Manifest) -> bytes:
+def ruff_line_length(root: Path = TEMPLATE_ROOT) -> int:
+    """The ``[tool.ruff] line-length`` that generated Python code must respect."""
+    pyproject = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
+    return int(pyproject.get("tool", {}).get("ruff", {}).get("line-length", 88))
+
+
+def wrap_lines(text: str, phrase: str, width: int) -> str:
+    """Re-wrap lines that consist of just ``phrase`` and are longer than ``width``.
+
+    User-supplied text such as a long description would otherwise produce Python lines
+    that fail the project's own line-length lint.
+    """
+    out: list[str] = []
+    for line in text.splitlines(keepends=True):
+        body = line.rstrip("\r\n")
+        if body.strip() == phrase and len(body) > width:
+            indent = body[: len(body) - len(body.lstrip())]
+            newline = line[len(body) :]
+            wrapped = textwrap.wrap(
+                phrase,
+                width=width,
+                initial_indent=indent,
+                subsequent_indent=indent,
+                break_long_words=False,
+                break_on_hyphens=False,
+            )
+            out.extend(w + newline for w in wrapped)
+        else:
+            out.append(line)
+    return "".join(out)
+
+
+def render(rel: str, data: bytes, s: Settings, manifest: Manifest, line_length: int = 88) -> bytes:
     """Transform one template file's content for the new project. Binary files pass through."""
     if b"\0" in data:
         return data
@@ -247,6 +280,8 @@ def render(rel: str, data: bytes, s: Settings, manifest: Manifest) -> bytes:
         return data
     text = strip_markers(text, s.extras, manifest.extras.keys(), rel)
     text = replace_tokens(text, s)
+    if rel.endswith(".py"):
+        text = wrap_lines(text, s.description, line_length)
     if rel == "LICENSE":
         text = fill_license(text, dt.date.today().year)
     elif rel == "CITATION.cff":
@@ -300,11 +335,12 @@ def output_path(rel: str, package: str) -> str:
 def generate(dest: Path, s: Settings, manifest: Manifest, root: Path = TEMPLATE_ROOT) -> list[str]:
     """Write the new project into ``dest`` and return its files (relative, forward slashes)."""
     written: list[str] = []
+    line_length = ruff_line_length(root)
     for rel in select_files(list_template_files(root), manifest, s.extras):
         out_rel = output_path(rel, s.package)
         target = dest / out_rel
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(render(rel, (root / rel).read_bytes(), s, manifest))
+        target.write_bytes(render(rel, (root / rel).read_bytes(), s, manifest, line_length))
         shutil.copymode(root / rel, target)
         written.append(out_rel)
     _check_leftovers(dest, written, s)

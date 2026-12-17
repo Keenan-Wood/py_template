@@ -145,6 +145,22 @@ def test_fill_citation(author: str, expected: list[str]) -> None:
     assert lines == expected
 
 
+def test_wrap_lines_rewraps_only_long_lines_that_are_just_the_phrase() -> None:
+    phrase = "word " * 30 + "end."
+    text = f'"""Title.\n\n    {phrase}\n"""\nx = "{phrase}"\n'
+    out = gen.wrap_lines(text, phrase, width=40).splitlines()
+    wrapped = [line for line in out if line.startswith(("    word", "    end"))]
+    assert len(wrapped) > 1
+    assert all(len(line) <= 40 and line.startswith("    ") for line in wrapped)
+    assert " ".join(line.strip() for line in wrapped) == phrase.strip()
+    assert out[-1] == f'x = "{phrase}"'  # embedded in code: left alone
+
+
+def test_wrap_lines_leaves_short_lines_alone() -> None:
+    text = "Short description.\r\n"
+    assert gen.wrap_lines(text, "Short description.", width=100) == text
+
+
 # --------------------------------------------------------------------------- manifest
 
 
@@ -249,6 +265,29 @@ def test_generate_with_all_extras(tmp_path: Path) -> None:
     assert pyproject["project"]["scripts"] == {"beam-tools": "beam_tools.cli:main"}
     assert {"docs", "notebooks"} <= set(pyproject["dependency-groups"])
     assert pyproject["tool"]["uv"]["default-groups"] == ["dev", "notebooks"]
+
+
+LONG_DESCRIPTION = (
+    "Literature review pipeline: ingest Zotero exports, extract figures and tables to LaTeX, "
+    "map citations with OpenAlex to find missing key sources, and group them by keyword for "
+    "hierarchical analysis."
+)
+
+
+def test_long_description_keeps_python_lines_within_limit(tmp_path: Path) -> None:
+    dest = tmp_path / "long-desc"
+    args = [str(dest), "--no-git", "--no-sync", "--with", "all", *DETAILS]
+    assert gen.main([*args, "--description", LONG_DESCRIPTION]) == 0
+
+    limit = gen.ruff_line_length()
+    for path in dest.rglob("*.py"):
+        for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+            assert len(line) <= limit, f"{path.relative_to(dest)}:{lineno} is {len(line)} long"
+
+    docstring = (dest / "src/long_desc/__init__.py").read_text(encoding="utf-8")
+    assert " ".join(docstring.split()).find(LONG_DESCRIPTION) != -1
+    pyproject = tomllib.loads((dest / "pyproject.toml").read_text(encoding="utf-8"))
+    assert pyproject["project"]["description"] == LONG_DESCRIPTION
 
 
 def test_spec_file_and_flag_precedence(tmp_path: Path) -> None:

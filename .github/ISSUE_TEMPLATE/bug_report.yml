@@ -1,0 +1,32 @@
+name: Bug report
+description: Something does not work as expected.
+labels: [bug]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Minimal example to reproduce
+      description: The smallest code or command that shows the problem.
+      render: python
+  - type: textarea
+    id: traceback
+    attributes:
+      label: Error output / traceback
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `uv run python -c "import template_project; print(template_project.__version__)"`
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: e.g. Windows 11, Python 3.13.2

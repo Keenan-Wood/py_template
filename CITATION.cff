@@ -1,0 +1,16 @@
+# How to cite this project. GitHub shows a "Cite this repository" button based on this file.
+# Format reference: https://citation-file-format.github.io/
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below."
+type: software
+title: "Template Project"
+abstract: "A short description of the project."
+authors:
+  - family-names: "Name"
+    given-names: "Your"
+    # orcid: "https://orcid.org/0000-0000-0000-0000"
+repository-code: "https://github.com/your-github-username/template-project"
+license: MIT
+# On each release, add or update:
+# version: "0.1.0"
+# date-released: "2027-01-31"

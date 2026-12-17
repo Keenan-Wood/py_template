@@ -1,0 +1,14 @@
+{
+  // VS Code prompts collaborators to install these when they open the project.
+  "recommendations": [
+    "ms-python.python",
+    "ms-python.vscode-pylance",
+    "charliermarsh.ruff",
+    // [extra:notebooks]
+    "ms-toolsai.jupyter",
+    // [/extra:notebooks]
+    "tamasfe.even-better-toml",
+    "editorconfig.editorconfig",
+    "nefrob.vscode-just-syntax"
+  ]
+}

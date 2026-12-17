@@ -1,0 +1,69 @@
+# ----------------------------------------------------------------- Python
+__pycache__/
+*.py[cod]
+*.so
+*.pyd
+
+# Virtual environments (uv creates .venv/)
+.venv/
+venv/
+
+# Packaging / build output
+build/
+dist/
+*.egg-info/
+.eggs/
+wheels/
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.pyright/
+.hypothesis/
+.tox/
+.nox/
+
+# Coverage reports
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# [extra:docs]
+# Documentation site build output
+site/
+.cache/
+# [/extra:docs]
+
+# [extra:notebooks]
+# Jupyter
+.ipynb_checkpoints/
+# [/extra:notebooks]
+
+# ----------------------------------------------------------------- Secrets & local settings
+.env
+.env.*
+!.env.example
+
+# ----------------------------------------------------------------- Editors & OS
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ----------------------------------------------------------------- Data & results
+# Data and generated results stay out of git. Only the folder structure and READMEs are
+# tracked. Use DVC, git-lfs, or external storage for data you need to version (see data/README.md).
+/data/**
+!/data/**/
+!/data/**/.gitkeep
+!/data/README.md
+/results/**
+!/results/**/
+!/results/**/.gitkeep
+!/results/README.md

@@ -1,0 +1,20 @@
+# Example spec file for scaffold/new_project.py. Copy it, edit it, then run:
+#
+#   uv run scaffold/new_project.py ../my-analysis --spec my-spec.toml
+#
+# Every key is optional. Command-line flags override values here; anything missing falls
+# back to git config (author, email) or to a value derived from the name.
+
+name = "my-analysis"                         # distribution name; defaults to the folder name
+# package = "my_analysis"                    # import name; defaults to name with "-" -> "_"
+# title = "My Analysis"                      # defaults to the name in title case
+description = "Analysis of beam vibration experiments."
+# author = "Ada Lovelace"                    # defaults to `git config user.name`
+# email = "ada@example.org"                  # defaults to `git config user.email`
+github_owner = "your-github-username"        # user or organization that will host the repo
+
+# Optional extras: notebooks, docs, cli, release (or "all"). Leave empty for none.
+extras = ["notebooks"]
+
+# git = true    # git init + stage files (no commit)
+# sync = true   # uv lock, uv sync, install git hooks

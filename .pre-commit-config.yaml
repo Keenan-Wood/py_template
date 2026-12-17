@@ -1,0 +1,48 @@
+# Git hooks, run by prek (https://github.com/j178/prek), a fast drop-in for pre-commit.
+# Install once per clone:  uv run prek install
+# Run against every file:  just hooks
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-added-large-files
+        args: [--maxkb=1000]
+      - id: check-case-conflict
+      - id: check-merge-conflict
+      - id: check-toml
+      - id: check-yaml
+      - id: end-of-file-fixer
+      - id: mixed-line-ending
+        args: [--fix=lf]
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+
+  # Local hooks run the versions pinned in uv.lock, the same ones CI uses.
+  - repo: local
+    hooks:
+      - id: uv-lock
+        name: uv lock (keep uv.lock in sync with pyproject.toml)
+        entry: uv lock
+        language: system
+        files: ^(uv\.lock|pyproject\.toml)$
+        pass_filenames: false
+      - id: ruff-check
+        name: ruff check
+        entry: uv run ruff check --fix --force-exclude
+        language: system
+        types_or: [python, pyi, jupyter]
+        require_serial: true
+      - id: ruff-format
+        name: ruff format
+        entry: uv run ruff format --force-exclude
+        language: system
+        types_or: [python, pyi, jupyter]
+        require_serial: true
+      # [extra:notebooks]
+      - id: nbstripout
+        name: nbstripout (strip notebook outputs)
+        # --unix-newlines: otherwise nbstripout writes CRLF on Windows.
+        entry: uv run python -m nbstripout --unix-newlines
+        language: system
+        types: [jupyter]
+      # [/extra:notebooks]

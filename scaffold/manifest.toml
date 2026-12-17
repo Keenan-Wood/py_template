@@ -1,0 +1,42 @@
+# What scaffold/new_project.py copies, drops, and regenerates.
+#
+# Paths are relative to the repository root and use forward slashes; a trailing "/" means
+# "this whole directory". Shared files (pyproject.toml, justfile, README.md, ...) mark their
+# extra-specific lines with comment blocks instead:
+#
+#   # [extra:NAME] ... # [/extra:NAME]          kept only when the extra is selected
+#   # [not-extra:NAME] ... # [/not-extra:NAME]  kept only when the extra is NOT selected
+#   # [template] ... # [/template]              never copied
+#
+# In Markdown the markers are HTML comments (<!-- [extra:NAME] -->); in JSONC files they use //.
+
+# Files that only make sense in the template repository itself.
+template_only = [
+    "scaffold/",
+    ".github/workflows/template.yml",
+]
+
+# Files that are not copied because the generator rebuilds them (`uv lock`).
+regenerated = [
+    "uv.lock",
+]
+
+[extras.notebooks]
+description = "Jupyter notebooks: notebooks/ folder, ipykernel, and a hook that strips outputs before commit"
+paths = ["notebooks/"]
+
+[extras.docs]
+description = "Documentation website (Zensical + mkdocstrings API reference), deployed to GitHub Pages"
+paths = ["zensical.toml", "docs/reference/", ".github/workflows/docs.yml"]
+
+[extras.cli]
+description = "Command-line entry point (argparse) with `python -m` support and tests"
+paths = [
+    "src/template_project/cli.py",
+    "src/template_project/__main__.py",
+    "tests/test_cli.py",
+]
+
+[extras.release]
+description = "Tag-triggered release workflow: build with uv, publish to PyPI via Trusted Publishing"
+paths = [".github/workflows/release.yml"]

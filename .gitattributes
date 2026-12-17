@@ -1,0 +1,28 @@
+# Normalize line endings: LF in the repository and working tree on every OS, so Windows and
+# Linux CI see identical files (and ruff/pre-commit hooks don't fight over CRLF).
+* text=auto eol=lf
+
+# Windows-only scripts need CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary files: never touch line endings or try to diff them as text.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.npy binary
+*.npz binary
+*.h5 binary
+*.hdf5 binary
+*.parquet binary
+*.feather binary
+*.pkl binary
+*.zip binary
+*.gz binary
+
+# Collapse the generated lockfile in GitHub pull-request diffs.
+uv.lock linguist-generated=true

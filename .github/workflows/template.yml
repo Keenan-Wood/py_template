@@ -1,0 +1,77 @@
+name: Template
+
+# Template repository only (never copied into generated projects): proves the generator
+# works and that every generated variant passes its own checks.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  FORCE_COLOR: "1"
+
+jobs:
+  generator-tests:
+    name: Generator tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run just test-template
+
+  generated-project:
+    name: Generated project (extras ${{ matrix.extras }}, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        extras: [none, all]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+      - name: Generate a project
+        env:
+          EXTRAS: ${{ matrix.extras }}
+        run: |
+          args=()
+          if [ "$EXTRAS" = "all" ]; then args+=(--with all); fi
+          uv run scaffold/new_project.py "$RUNNER_TEMP/demo-project" "${args[@]}" \
+            --description "Generated in CI." --author "CI Bot" --email ci@example.com \
+            --github-owner ci-bot
+      - name: Run the generated project's checks
+        run: |
+          cd "$RUNNER_TEMP/demo-project"
+          uv run just check
+          uv run just audit
+          uv run prek run --all-files --show-diff-on-failure
+          uv build
+      - name: Exercise the extras
+        if: matrix.extras == 'all'
+        run: |
+          cd "$RUNNER_TEMP/demo-project"
+          uv run demo-project 1 2 3 4 --window 2
+          uv run python -m demo_project --version
+          uv run just docs-build

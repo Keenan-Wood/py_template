@@ -1,0 +1,73 @@
+name: Release
+
+# Publishes to PyPI when a version tag (v1.2.3) is pushed, using Trusted Publishing: PyPI
+# trusts this workflow through OpenID Connect, so no API token is stored anywhere.
+# One-time setup:
+#   1. On PyPI, add a trusted publisher for this repository: workflow "release.yml",
+#      environment "pypi" (for a new project, use "pending publisher").
+#   2. In GitHub, Settings -> Environments -> create "pypi" (optionally require approval).
+# Releasing: just bump minor -> update CHANGELOG.md -> commit -> git tag v$(uv version --short)
+#            -> git push --follow-tags
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+# One release per tag at a time; never cancel a publish that is already running.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Check and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false # never restore caches in a publishing workflow
+      - name: Check that the tag matches the project version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="$(uv version --short)"
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::Tag $TAG does not match the version in pyproject.toml ($version)"
+            exit 1
+          fi
+      - run: uv sync --locked
+      - name: Run all checks before publishing
+        run: uv run just check
+      - name: Build sdist and wheel
+        run: uv build --no-sources
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    name: Publish to PyPI
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: pypi
+      url: https://pypi.org/project/template-project/
+    permissions:
+      id-token: write # Trusted Publishing
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - run: uv publish --trusted-publishing always

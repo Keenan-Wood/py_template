@@ -7,7 +7,7 @@ from importlib.metadata import metadata
 import pytest
 
 from template_project import __version__
-from template_project.cli import main
+from template_project.cli import build_parser, main
 
 
 def test_prints_moving_average(capsys: pytest.CaptureFixture[str]) -> None:
@@ -27,11 +27,17 @@ def test_version(capsys: pytest.CaptureFixture[str]) -> None:
     assert __version__ in capsys.readouterr().out
 
 
-def test_help_shows_package_description(capsys: pytest.CaptureFixture[str]) -> None:
-    with pytest.raises(SystemExit):
+def test_parser_uses_package_description() -> None:
+    # Compare the parser itself, not --help output: argparse wraps help text to the terminal
+    # width and may break lines at hyphens.
+    assert build_parser().description == metadata("template-project")["Summary"]
+
+
+def test_help_exits_cleanly(capsys: pytest.CaptureFixture[str]) -> None:
+    with pytest.raises(SystemExit) as excinfo:
         main(["--help"])
-    help_text = " ".join(capsys.readouterr().out.split())  # argparse re-wraps long text
-    assert metadata("template-project")["Summary"] in help_text
+    assert excinfo.value.code == 0
+    assert "usage: template-project" in capsys.readouterr().out
 
 
 def test_runs_as_module() -> None:

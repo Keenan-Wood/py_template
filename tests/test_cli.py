@@ -33,7 +33,11 @@ def test_parser_uses_package_description() -> None:
     assert build_parser().description == metadata("template-project")["Summary"]
 
 
-def test_help_exits_cleanly(capsys: pytest.CaptureFixture[str]) -> None:
+def test_help_exits_cleanly(
+    capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Python 3.14+ colors argparse help when FORCE_COLOR is set (as in CI); ask for plain text.
+    monkeypatch.setenv("PYTHON_COLORS", "0")
     with pytest.raises(SystemExit) as excinfo:
         main(["--help"])
     assert excinfo.value.code == 0
